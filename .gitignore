@@ -1,14 +1,15 @@
-# Environment variables (NEVER push credentials)
+# Environment variables
 .env
 
 # Python
 __pycache__/
 *.py[cod]
 *.pyo
-venv/
-.venv/
+*.egg-info/
+dist/
+build/
 
-# Uploads (user data)
+# Uploads (user files)
 uploads/
 
 # IDE
