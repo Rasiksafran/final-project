@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Campus Medical Report System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-card fade-in">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="EUSL Logo" class="login-logo" style="display:block;margin:0 auto 12px;" onerror="this.style.display='none'">
+            <h1>Student Registration</h1>
+            <p class="subtitle">Create your account — Requires HOD approval</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.register') }}" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="reg_number">Registration Number</label>
+                    <input type="text" id="reg_number" name="reg_number" class="form-control" placeholder="e.g. EUSL/TC/IS/2021/COM/66" value="{{ form_data.get('reg_number', '') }}" required>
+                    <div class="username-preview" id="username-preview" style="display:none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="index_number">Index Number</label>
+                    <input type="text" id="index_number" name="index_number" class="form-control" placeholder="e.g. 21COM517" value="{{ form_data.get('index_number', '') }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Enter your full name" value="{{ form_data.get('full_name', '') }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="study_year">Study Year</label>
+                    <input type="text" id="study_year" name="study_year" class="form-control" placeholder="e.g. 2021/2022" value="{{ form_data.get('study_year', '') }}" required>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="faculty">Faculty</label>
+                        <select id="faculty" name="faculty" class="form-control" required>
+                            <option value="">Select Faculty</option>
+                            <option value="FAS" {% if form_data.get('faculty') == 'FAS' %}selected{% endif %}>FAS</option>
+                            <option value="FCBS" {% if form_data.get('faculty') == 'FCBS' %}selected{% endif %}>FCBS</option>
+                            <option value="Siddha" {% if form_data.get('faculty') == 'Siddha' %}selected{% endif %}>Siddha</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <select id="department" name="department" class="form-control" required>
+                            <option value="">Select Department</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Student ID - Front</label>
+                        <div class="file-upload-area">
+                            <div class="icon"><i class="fas fa-id-card"></i></div>
+                            <p>Click or drag to upload front</p>
+                            <input type="file" name="id_front" accept="image/*" required>
+                            <div class="file-name"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Student ID - Back</label>
+                        <div class="file-upload-area">
+                            <div class="icon"><i class="fas fa-id-card"></i></div>
+                            <p>Click or drag to upload back</p>
+                            <input type="file" name="id_back" accept="image/*" required>
+                            <div class="file-name"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Min 8 chars, 1 uppercase, 1 special" required>
+                    <div class="password-strength">
+                        <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+                        <div class="strength-text" id="strength-text"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Confirm your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">
+                    <i class="fas fa-user-plus"></i> Register
+                </button>
+            </form>
+
+            <p style="margin-top:16px;font-size:0.82rem;color:#94a3b8;text-align:center;">
+                Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+            </p>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Auto-restore faculty/department selection on page reload (after validation error)
+        document.addEventListener('DOMContentLoaded', function() {
+            var savedFaculty = '{{ form_data.get("faculty", "") }}';
+            var savedDept = '{{ form_data.get("department", "") }}';
+            if (savedFaculty) {
+                var facultyEl = document.getElementById('faculty');
+                var deptEl = document.getElementById('department');
+                if (facultyEl && deptEl) {
+                    // Trigger the change event to populate departments
+                    facultyEl.dispatchEvent(new Event('change'));
+                    // After populating, set the saved department
+                    setTimeout(function() {
+                        if (savedDept) {
+                            deptEl.value = savedDept;
+                        }
+                    }, 100);
+                }
+            }
+            // Also trigger username preview if reg_number is filled
+            var regInput = document.getElementById('reg_number');
+            if (regInput && regInput.value) {
+                regInput.dispatchEvent(new Event('input'));
+            }
+        });
+    </script>
+</body>
+</html>

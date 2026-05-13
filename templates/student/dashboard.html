@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="card stat-card">
+        <div class="info-card">
+            <div class="info-icon info"><i class="fas fa-file-medical"></i></div>
+            <div class="info-details">
+                <h3>{{ reports | length }}</h3>
+                <p>Total Reports</p>
+            </div>
+        </div>
+    </div>
+    <div class="card stat-card">
+        <div class="info-card">
+            <div class="info-icon warning"><i class="fas fa-clock"></i></div>
+            <div class="info-details">
+                <h3>{{ reports | selectattr('status', 'equalto', 'pending') | list | length }}</h3>
+                <p>Pending</p>
+            </div>
+        </div>
+    </div>
+    <div class="card stat-card">
+        <div class="info-card">
+            <div class="info-icon success"><i class="fas fa-check-circle"></i></div>
+            <div class="info-details">
+                <h3>{{ reports | selectattr('status', 'equalto', 'hod_approved') | list | length }}</h3>
+                <p>Approved</p>
+            </div>
+        </div>
+    </div>
+    <div class="card stat-card">
+        <div class="info-card">
+            <div class="info-icon danger"><i class="fas fa-times-circle"></i></div>
+            <div class="info-details">
+                <h3>{{ reports | selectattr('status', 'in', ['doctor_rejected', 'hod_rejected']) | list | length }}</h3>
+                <p>Rejected</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Student Info -->
+<div class="card" style="margin-bottom:24px;">
+    <div class="card-header">
+        <h2><i class="fas fa-user" style="margin-right:8px;color:var(--accent);"></i> My Profile</h2>
+        <a href="{{ url_for('student.submit_report') }}" class="btn btn-accent btn-sm"><i class="fas fa-plus"></i> New Report</a>
+    </div>
+    <div class="grid-3" style="font-size:0.85rem;">
+        <div><span style="color:var(--text-muted);">Username:</span> <strong>{{ user.username }}</strong></div>
+        <div><span style="color:var(--text-muted);">Name:</span> <strong>{{ user.full_name }}</strong></div>
+        <div><span style="color:var(--text-muted);">Reg No:</span> <strong>{{ user.reg_number }}</strong></div>
+        <div><span style="color:var(--text-muted);">Faculty:</span> <strong>{{ user.faculty }}</strong></div>
+        <div><span style="color:var(--text-muted);">Department:</span> <strong>{{ user.department }}</strong></div>
+        <div><span style="color:var(--text-muted);">Study Year:</span> <strong>{{ user.study_year }}</strong></div>
+    </div>
+</div>
+
+<!-- Reports Table -->
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-clipboard-list" style="margin-right:8px;color:var(--accent);"></i> My Medical Reports</h2>
+    </div>
+    {% if reports %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Medical Date</th>
+                    <th>Leave Period</th>
+                    <th>Days</th>
+                    <th>Status</th>
+                    <th>Doctor</th>
+                    <th>HOD</th>
+                    <th>File</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reports %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ r.medical_given_date }}</td>
+                    <td>{{ r.leave_from }} → {{ r.leave_to }}</td>
+                    <td>{{ r.leave_days }}</td>
+                    <td>
+                        <span class="badge badge-{{ r.status.replace('_', '-') }}">
+                            {{ r.status.replace('_', ' ').title() }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if r.doctor_action.action == 'rejected' %}
+                        <span style="color:var(--danger);font-size:0.8rem;">Rejected: {{ r.doctor_action.reason }}</span>
+                        {% elif r.doctor_action.action == 'approved' %}
+                        <span style="color:var(--success);font-size:0.8rem;">✓ Approved</span>
+                        {% else %}
+                        <span style="color:var(--text-muted);font-size:0.8rem;">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if r.hod_action.action == 'rejected' %}
+                        <span style="color:var(--danger);font-size:0.8rem;">Rejected: {{ r.hod_action.reason }}</span>
+                        {% elif r.hod_action.action == 'approved' %}
+                        <span style="color:var(--success);font-size:0.8rem;">✓ Approved</span>
+                        {% else %}
+                        <span style="color:var(--text-muted);font-size:0.8rem;">—</span>
+                        {% endif %}
+                    </td>
+                    <td><a href="{{ url_for('uploaded_file', filename=r.medical_file) }}" target="_blank" class="btn btn-sm btn-outline"><i class="fas fa-eye"></i></a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align:center;color:var(--text-muted);padding:40px 0;">No medical reports submitted yet. <a href="{{ url_for('student.submit_report') }}">Submit your first report</a></p>
+    {% endif %}
+</div>
+
+<!-- Notifications Section -->
+<div class="card" style="margin-top:24px;">
+    <div class="card-header">
+        <h2><i class="fas fa-bell" style="margin-right:8px;color:var(--accent);"></i> Notifications</h2>
+        {% if all_notifications %}
+        <span style="font-size:0.8rem;color:var(--text-muted);">{{ notification_count }} unread</span>
+        {% endif %}
+    </div>
+    {% if all_notifications %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:40px;"></th>
+                    <th>Message</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for n in all_notifications %}
+                <tr style="{% if not n.is_read %}background:rgba(255,181,109,0.06);{% endif %}">
+                    <td>
+                        {% if 'approved' in n.get('type', '') %}
+                        <i class="fas fa-check-circle" style="color:var(--success);"></i>
+                        {% elif 'rejected' in n.get('type', '') %}
+                        <i class="fas fa-times-circle" style="color:var(--danger);"></i>
+                        {% elif 'forwarded' in n.get('type', '') %}
+                        <i class="fas fa-share" style="color:var(--info);"></i>
+                        {% else %}
+                        <i class="fas fa-info-circle" style="color:var(--info);"></i>
+                        {% endif %}
+                    </td>
+                    <td style="font-size:0.85rem;{% if not n.is_read %}font-weight:600;{% endif %}">
+                        {{ n.message }}
+                    </td>
+                    <td style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;">
+                        {{ n.created_at.strftime('%Y-%m-%d %H:%M') if n.created_at else '—' }}
+                    </td>
+                    <td>
+                        {% if not n.is_read %}
+                        <span class="badge badge-pending">New</span>
+                        {% else %}
+                        <span style="font-size:0.72rem;color:var(--text-muted);">Read</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align:center;color:var(--text-muted);padding:40px 0;">No notifications yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

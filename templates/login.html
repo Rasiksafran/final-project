@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Campus Medical Report System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .split-login { display: flex; min-height: 100vh; }
+
+        /* Left Panel - Image + Notes */
+        .login-left {
+            flex: 1; position: relative; overflow: hidden;
+            display: flex; flex-direction: column; justify-content: flex-end;
+        }
+        .login-left .bg-image {
+            position: absolute; inset: 0;
+            background-size: cover; background-position: center;
+            transition: opacity 1.5s ease-in-out;
+            opacity: 0;
+        }
+        .login-left .bg-image.active { opacity: 1; }
+        .login-left::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.3) 100%);
+            z-index: 1;
+        }
+
+        .campus-overlay {
+            position: relative; z-index: 2; padding: 40px;
+            color: #fff;
+        }
+        .campus-overlay h2 {
+            font-size: 1.6rem; font-weight: 700; margin-bottom: 6px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+        .campus-overlay .uni-name {
+            font-size: 0.9rem; color: rgba(255,255,255,0.8); margin-bottom: 24px;
+        }
+
+        /* Rotating Notes */
+        .important-notes {
+            background: rgba(255,255,255,0.12); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 12px;
+            padding: 18px 22px; min-height: 90px;
+            position: relative;
+        }
+        .important-notes .note-label {
+            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;
+            color: #FFB56D; font-weight: 700; margin-bottom: 8px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .note-item {
+            font-size: 0.85rem; line-height: 1.5; color: rgba(255,255,255,0.9);
+            position: absolute; left: 22px; right: 22px; top: 42px;
+            opacity: 0; transform: translateY(10px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .note-item.active { opacity: 1; transform: translateY(0); }
+
+        .note-dots {
+            display: flex; gap: 6px; margin-top: 50px; justify-content: center;
+        }
+        .note-dots .dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: rgba(255,255,255,0.3); transition: all 0.3s;
+        }
+        .note-dots .dot.active { background: #FFB56D; width: 20px; border-radius: 4px; }
+
+        /* Right Panel - Form */
+        .login-right {
+            width: 480px; display: flex; align-items: center; justify-content: center;
+            background: #fff; padding: 40px;
+        }
+        .login-form-wrap { width: 100%; max-width: 380px; }
+        .login-form-wrap .login-logo { width: 70px; height: 70px; }
+        .login-form-wrap h1 { color: var(--primary); font-size: 1.4rem; margin-bottom: 4px; }
+        .login-form-wrap .subtitle { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 24px; }
+
+        /* Image indicators */
+        .image-indicators {
+            position: absolute; top: 20px; right: 20px; z-index: 2;
+            display: flex; gap: 6px;
+        }
+        .image-indicators .ind {
+            width: 24px; height: 3px; border-radius: 2px;
+            background: rgba(255,255,255,0.3); transition: all 0.4s;
+        }
+        .image-indicators .ind.active { background: #fff; }
+
+        @media (max-width: 900px) {
+            .split-login { flex-direction: column; }
+            .login-left { min-height: 280px; flex: none; }
+            .login-right { width: 100%; }
+            .campus-overlay h2 { font-size: 1.2rem; }
+            .campus-overlay { padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="split-login">
+        <!-- Left: Campus Image + Rotating Notes -->
+        <div class="login-left">
+            <div class="bg-image active" style="background-image:url('{{ url_for('static', filename='images/home-campus.jpg') }}');"></div>
+            <div class="bg-image" style="background-image:url('{{ url_for('static', filename='images/fas.jpg') }}');"></div>
+            <div class="bg-image" style="background-image:url('{{ url_for('static', filename='images/fcbs.jpg') }}');"></div>
+            <div class="bg-image" style="background-image:url('{{ url_for('static', filename='images/siddha.jpg') }}');"></div>
+
+            <div class="image-indicators">
+                <div class="ind active"></div>
+                <div class="ind"></div>
+                <div class="ind"></div>
+                <div class="ind"></div>
+            </div>
+
+            <div class="campus-overlay">
+                <h2>Campus Medical Report System</h2>
+                <p class="uni-name">Eastern University, Sri Lanka — Trincomalee Campus</p>
+
+                <div class="important-notes">
+                    <div class="note-label"><i class="fas fa-exclamation-circle"></i> Important Notice</div>
+                    <div class="note-item active">Medical reports must be submitted within <strong>14 days</strong> of the medical certificate date. Late submissions will not be accepted.</div>
+                    <div class="note-item">Students must upload <strong>both front and back</strong> of their student ID card during registration for HOD verification.</div>
+                    <div class="note-item">All medical reports require <strong>two-level approval</strong> — first by the Campus Doctor, then by your Department HOD.</div>
+                    <div class="note-item">Ensure your password contains at least <strong>8 characters</strong>, one uppercase letter, and one special symbol.</div>
+                    <div class="note-item">For password reset, use your <strong>Registration Number</strong> and <strong>Index Number</strong> to verify your identity.</div>
+                    <div class="note-dots">
+                        <div class="dot active"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Login Form -->
+        <div class="login-right">
+            <div class="login-form-wrap fade-in">
+                <div style="text-align:center;">
+                    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="EUSL Logo" class="login-logo" style="margin-bottom:12px;" onerror="this.style.display='none'">
+                    <h1>Sign In</h1>
+                    <p class="subtitle">Access your medical report dashboard</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" class="form-control" placeholder="Enter your username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+
+                <p style="margin-top:12px;font-size:0.82rem;text-align:center;">
+                    <a href="{{ url_for('auth.forgot_password') }}" style="color:var(--text-muted);">Forgot Password?</a>
+                </p>
+                <p style="margin-top:12px;font-size:0.82rem;color:var(--text-muted);text-align:center;">
+                    New student? <a href="{{ url_for('auth.register') }}">Create an account</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Rotate background images
+        (function() {
+            var images = document.querySelectorAll('.login-left .bg-image');
+            var indicators = document.querySelectorAll('.image-indicators .ind');
+            var current = 0;
+            setInterval(function() {
+                images[current].classList.remove('active');
+                indicators[current].classList.remove('active');
+                current = (current + 1) % images.length;
+                images[current].classList.add('active');
+                indicators[current].classList.add('active');
+            }, 5000);
+        })();
+
+        // Rotate important notes
+        (function() {
+            var notes = document.querySelectorAll('.note-item');
+            var dots = document.querySelectorAll('.note-dots .dot');
+            var current = 0;
+            setInterval(function() {
+                notes[current].classList.remove('active');
+                dots[current].classList.remove('active');
+                current = (current + 1) % notes.length;
+                notes[current].classList.add('active');
+                dots[current].classList.add('active');
+            }, 4000);
+        })();
+    </script>
+</body>
+</html>

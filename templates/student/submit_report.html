@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Submit Medical Report{% endblock %}
+{% block page_title %}Submit Medical Report{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:700px;">
+    <div class="card-header">
+        <h2><i class="fas fa-file-medical" style="margin-right:8px;color:var(--accent);"></i> New Medical Report</h2>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" action="{{ url_for('student.submit_report') }}">
+        <!-- Auto-filled fields (readonly) -->
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" class="form-control" value="{{ user.username }}" readonly>
+            </div>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" class="form-control" value="{{ user.full_name }}" readonly>
+            </div>
+        </div>
+        <div class="grid-3">
+            <div class="form-group">
+                <label>Study Year</label>
+                <input type="text" class="form-control" value="{{ user.study_year }}" readonly>
+            </div>
+            <div class="form-group">
+                <label>Faculty</label>
+                <input type="text" class="form-control" value="{{ user.faculty }}" readonly>
+            </div>
+            <div class="form-group">
+                <label>Department</label>
+                <input type="text" class="form-control" value="{{ user.department }}" readonly>
+            </div>
+        </div>
+
+        <hr style="border-color:var(--border);margin:20px 0;">
+
+        <!-- Date Fields -->
+        <div class="form-group">
+            <label for="medical_given_date">Medical Given Date</label>
+            <input type="date" id="medical_given_date" name="medical_given_date" class="form-control" value="{{ form_data.get('medical_given_date', '') }}" required>
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="leave_from">Leave From</label>
+                <input type="date" id="leave_from" name="leave_from" class="form-control" value="{{ form_data.get('leave_from', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="leave_to">Leave To</label>
+                <input type="date" id="leave_to" name="leave_to" class="form-control" value="{{ form_data.get('leave_to', '') }}" required>
+            </div>
+        </div>
+        <div class="date-info" id="date-info" style="display:none;"></div>
+
+        <!-- File Upload -->
+        <div class="form-group" style="margin-top:18px;">
+            <label>Medical Document (PDF / Image)</label>
+            <div class="file-upload-area">
+                <div class="icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                <p>Click or drag to upload medical document</p>
+                <p style="font-size:0.72rem;color:var(--text-muted);">Accepted: PDF, PNG, JPG (Max 5MB)</p>
+                <input type="file" name="medical_file" accept=".pdf,.png,.jpg,.jpeg" required>
+                <div class="file-name"></div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:20px;">
+            <i class="fas fa-paper-plane"></i> Submit Report
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var medDateInput = document.getElementById('medical_given_date');
+        var leaveFrom = document.getElementById('leave_from');
+        var leaveTo = document.getElementById('leave_to');
+
+        // Get today in Sri Lankan timezone (Asia/Colombo)
+        var now = new Date();
+        var sriLankaTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Colombo' }));
+        var today = sriLankaTime.toISOString().split('T')[0];
+
+        // Calculate 14 days ago
+        var minDate = new Date(sriLankaTime);
+        minDate.setDate(minDate.getDate() - 14);
+        var minDateStr = minDate.toISOString().split('T')[0];
+
+        // Medical given date: only last 14 days allowed
+        medDateInput.setAttribute('max', today);
+        medDateInput.setAttribute('min', minDateStr);
+
+        // Leave dates: max is today
+        leaveFrom.setAttribute('max', today);
+        leaveTo.setAttribute('max', today);
+    });
+</script>
+{% endblock %}
